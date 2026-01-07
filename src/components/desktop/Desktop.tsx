@@ -2,6 +2,7 @@ import { useDesktop } from '@/contexts/DesktopContext';
 import { MenuBar } from './MenuBar';
 import { Dock } from './Dock';
 import { Window } from './Window';
+import { RemoteCursor } from './RemoteCursor';
 
 export function Desktop() {
   const { windows } = useDesktop();
@@ -32,6 +33,9 @@ export function Desktop() {
       
       {/* Dock */}
       <Dock />
+      
+      {/* Remote cursor from control panel */}
+      <RemoteCursor />
     </div>
   );
 }
