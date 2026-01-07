@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Monitor, Keyboard, Mouse, Volume2, Sun, Wifi, Battery, Settings, Check } from 'lucide-react';
 import { useExternalDisplay } from '@/hooks/useExternalDisplay';
 import { useInputDevices } from '@/hooks/useInputDevices';
+import { Trackpad } from './Trackpad';
 import { cn } from '@/lib/utils';
 
 export function ControlPanel() {
@@ -132,15 +133,7 @@ export function ControlPanel() {
         {/* Trackpad Area */}
         <div className="space-y-3">
           <h4 className="text-xs uppercase text-muted-foreground font-medium px-1">Trackpad</h4>
-          <div 
-            className="bg-secondary rounded-2xl aspect-[4/3] flex items-center justify-center border-2 border-dashed border-border"
-            onTouchMove={(e) => {
-              // Handle trackpad input - would send to external display
-              console.log('Touch:', e.touches[0].clientX, e.touches[0].clientY);
-            }}
-          >
-            <p className="text-sm text-muted-foreground">Touch to control cursor</p>
-          </div>
+          <Trackpad className="aspect-[4/3]" sensitivity={2.5} />
         </div>
 
         {/* Settings Link */}
