@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Monitor, Keyboard, Mouse, Volume2, Sun, Wifi, Battery, Settings } from 'lucide-react';
+import { Monitor, Keyboard, Mouse, Volume2, Sun, Wifi, Battery, Settings, Check } from 'lucide-react';
 import { useExternalDisplay } from '@/hooks/useExternalDisplay';
+import { useInputDevices } from '@/hooks/useInputDevices';
 import { cn } from '@/lib/utils';
 
 export function ControlPanel() {
   const { externalDisplay, isConnected } = useExternalDisplay();
+  const { hasKeyboard, hasMouse } = useInputDevices();
   const [brightness, setBrightness] = useState(80);
   const [volume, setVolume] = useState(50);
 
@@ -90,19 +92,35 @@ export function ControlPanel() {
           </div>
         </div>
 
-        {/* Input Mode */}
+        {/* Connected Devices */}
         <div className="space-y-3">
-          <h4 className="text-xs uppercase text-muted-foreground font-medium px-1">Input Mode</h4>
+          <h4 className="text-xs uppercase text-muted-foreground font-medium px-1">Connected Devices</h4>
           
           <div className="grid grid-cols-2 gap-3">
-            <button className="bg-primary/10 border border-primary/20 rounded-2xl p-4 flex flex-col items-center gap-2">
-              <Mouse className="w-8 h-8 text-primary" />
-              <span className="text-sm font-medium">Trackpad</span>
-            </button>
-            <button className="bg-secondary rounded-2xl p-4 flex flex-col items-center gap-2">
-              <Keyboard className="w-8 h-8 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">Keyboard</span>
-            </button>
+            <div className={cn(
+              "rounded-2xl p-4 flex flex-col items-center gap-2 relative",
+              hasMouse ? "bg-primary/10 border border-primary/20" : "bg-secondary"
+            )}>
+              <Mouse className={cn("w-8 h-8", hasMouse ? "text-primary" : "text-muted-foreground")} />
+              <span className={cn("text-sm font-medium", !hasMouse && "text-muted-foreground")}>Mouse</span>
+              {hasMouse && (
+                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
+                  <Check className="w-3 h-3 text-white" />
+                </div>
+              )}
+            </div>
+            <div className={cn(
+              "rounded-2xl p-4 flex flex-col items-center gap-2 relative",
+              hasKeyboard ? "bg-primary/10 border border-primary/20" : "bg-secondary"
+            )}>
+              <Keyboard className={cn("w-8 h-8", hasKeyboard ? "text-primary" : "text-muted-foreground")} />
+              <span className={cn("text-sm font-medium", !hasKeyboard && "text-muted-foreground")}>Keyboard</span>
+              {hasKeyboard && (
+                <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center">
+                  <Check className="w-3 h-3 text-white" />
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
