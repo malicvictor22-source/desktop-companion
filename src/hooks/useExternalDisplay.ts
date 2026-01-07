@@ -27,8 +27,11 @@ export function useExternalDisplay() {
           setIsLoading(false);
         }
       } catch (error) {
-        console.error('Failed to check external display:', error);
+        // Native plugin not implemented - fail silently with defaults
+        console.log('External display plugin not available, using defaults');
         if (mounted) {
+          setIsConnected(false);
+          setDisplays([]);
           setIsLoading(false);
         }
       }
