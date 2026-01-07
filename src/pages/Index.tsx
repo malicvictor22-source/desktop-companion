@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { DesktopProvider, useDesktop } from '@/contexts/DesktopContext';
 import { Desktop } from '@/components/desktop/Desktop';
 import { ControlPanel } from '@/components/mobile/ControlPanel';
+import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 import { 
   notesPlugin, 
   calculatorPlugin, 
@@ -39,6 +40,7 @@ export default function Index() {
   return (
     <DesktopProvider>
       <DesktopApp />
+      <InstallPrompt />
     </DesktopProvider>
   );
 }
