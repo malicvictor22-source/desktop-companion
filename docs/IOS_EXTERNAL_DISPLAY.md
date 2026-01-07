@@ -49,32 +49,48 @@ import Capacitor
 
 class ExternalSceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
+    private var bridge: CAPBridgeViewController?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         
-        // Create window for external display
+        // Create window for external display at native resolution
         let window = UIWindow(windowScene: windowScene)
+        window.frame = windowScene.screen.bounds
         
         // Create a Capacitor bridge for the external display
         let viewController = CAPBridgeViewController()
+        self.bridge = viewController
         
-        // Set the external display URL (same app, could add query param to indicate external mode)
-        if let url = URL(string: "https://63144bed-1ecf-4c29-855a-2b758e497454.lovableproject.com?forceHideBadge=true&external=true") {
-            viewController.setServerBasePath(path: url.absoluteString)
+        // For production: Load from local bundle with external flag
+        // The app will load index.html and detect external=true via URL
+        if let serverUrl = viewController.bridge?.config.serverURL {
+            var components = URLComponents(url: serverUrl, resolvingAgainstBaseURL: false)
+            var queryItems = components?.queryItems ?? []
+            queryItems.append(URLQueryItem(name: "external", value: "true"))
+            components?.queryItems = queryItems
+            // Note: serverURL is read-only, so we use a custom approach below
         }
         
         window.rootViewController = viewController
         window.makeKeyAndVisible()
         self.window = window
         
-        // Notify the web layer
+        // Inject external flag via JavaScript after load
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            viewController.bridge?.webView?.evaluateJavaScript(
+                "window.isExternalDisplay = true; window.dispatchEvent(new CustomEvent('externalDisplayReady'));",
+                completionHandler: nil
+            )
+        }
+        
+        // Notify the native plugin
         NotificationCenter.default.post(
             name: NSNotification.Name("ExternalDisplayConnected"),
             object: nil,
             userInfo: [
-                "width": windowScene.screen.bounds.width,
-                "height": windowScene.screen.bounds.height,
+                "width": windowScene.screen.bounds.width * windowScene.screen.scale,
+                "height": windowScene.screen.bounds.height * windowScene.screen.scale,
                 "scale": windowScene.screen.scale
             ]
         )
@@ -85,6 +101,8 @@ class ExternalSceneDelegate: UIResponder, UIWindowSceneDelegate {
             name: NSNotification.Name("ExternalDisplayDisconnected"),
             object: nil
         )
+        self.window = nil
+        self.bridge = nil
     }
 }
 ```

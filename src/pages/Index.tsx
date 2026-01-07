@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DesktopProvider, useDesktop } from '@/contexts/DesktopContext';
 import { Desktop } from '@/components/desktop/Desktop';
 import { ControlPanel } from '@/components/mobile/ControlPanel';
@@ -15,6 +15,7 @@ import { useExternalDisplay } from '@/hooks/useExternalDisplay';
 function DesktopApp() {
   const { registerPlugin } = useDesktop();
   const { isConnected } = useExternalDisplay();
+  const [isExternalDisplay, setIsExternalDisplay] = useState(false);
 
   useEffect(() => {
     registerPlugin(filesPlugin);
@@ -24,15 +25,40 @@ function DesktopApp() {
     registerPlugin(aboutPlugin);
   }, [registerPlugin]);
 
-  // Check if we're on the external display (via URL param from iOS)
-  const isExternalDisplay = new URLSearchParams(window.location.search).get('external') === 'true';
+  useEffect(() => {
+    // Check URL param first (for server URL mode)
+    const urlParam = new URLSearchParams(window.location.search).get('external') === 'true';
+    if (urlParam) {
+      setIsExternalDisplay(true);
+      return;
+    }
 
-  // On main device screen when external is connected, show control panel
-  // On external display or when no external connected, show desktop
-  if (!isExternalDisplay && isConnected) {
+    // Check window flag (injected by ExternalSceneDelegate via JavaScript)
+    if ((window as any).isExternalDisplay) {
+      setIsExternalDisplay(true);
+      return;
+    }
+
+    // Listen for the external display ready event from native
+    const handleExternalReady = () => {
+      setIsExternalDisplay(true);
+    };
+
+    window.addEventListener('externalDisplayReady', handleExternalReady);
+    return () => window.removeEventListener('externalDisplayReady', handleExternalReady);
+  }, []);
+
+  // On external display: always show full desktop
+  if (isExternalDisplay) {
+    return <Desktop />;
+  }
+
+  // On main device when external is connected: show control panel
+  if (isConnected) {
     return <ControlPanel />;
   }
 
+  // No external display: show desktop on the device
   return <Desktop />;
 }
 
