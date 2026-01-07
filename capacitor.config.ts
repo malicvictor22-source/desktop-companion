@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.63144bed1ecf4c29855a2b758e497454',
+  appId: 'app.lovable.desktopOS',
   appName: 'DesktopOS',
   webDir: 'dist',
   server: {
