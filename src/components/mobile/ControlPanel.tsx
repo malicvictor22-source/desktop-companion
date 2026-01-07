@@ -13,7 +13,7 @@ export function ControlPanel() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Status Bar */}
-      <div className="h-12 glass-panel flex items-center justify-between px-4 safe-area-top">
+      <div className="h-12 bg-secondary/80 backdrop-blur-md flex items-center justify-between px-4 safe-area-top">
         <span className="text-sm font-medium">DesktopOS Control</span>
         <div className="flex items-center gap-3">
           <Wifi className="w-4 h-4 text-muted-foreground" />
@@ -38,14 +38,19 @@ export function ControlPanel() {
           </div>
           <div className="flex-1">
             <h3 className="font-semibold">
-              {isConnected ? 'External Display Connected' : 'No External Display'}
+              {isConnected ? 'Desktop Active on Display' : 'No External Display'}
             </h3>
             <p className="text-sm text-muted-foreground">
               {isConnected && externalDisplay
-                ? `${externalDisplay.width} × ${externalDisplay.height}`
+                ? `Main screen: ${externalDisplay.width} × ${externalDisplay.height}`
                 : 'Connect via HDMI or AirPlay'
               }
             </p>
+            {isConnected && (
+              <p className="text-xs text-muted-foreground mt-1">
+                This device is now your control panel
+              </p>
+            )}
           </div>
           <div className={cn(
             "w-3 h-3 rounded-full",
