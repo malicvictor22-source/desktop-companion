@@ -26,9 +26,11 @@ export function useExternalDisplay() {
           setDisplays(displayList);
           setIsLoading(false);
         }
-      } catch (error) {
+      } catch (error: any) {
         // Native plugin not implemented - fail silently with defaults
-        console.log('External display plugin not available, using defaults');
+        if (error?.code !== 'UNIMPLEMENTED') {
+          console.log('External display check failed:', error);
+        }
         if (mounted) {
           setIsConnected(false);
           setDisplays([]);
@@ -39,44 +41,53 @@ export function useExternalDisplay() {
 
     checkDisplays();
 
-    // Set up listeners
+    // Set up listeners (wrapped in try-catch for when native plugin isn't available)
+    let cleanupFn: (() => void) | null = null;
+    
     const setupListeners = async () => {
-      const connectedListener = await ExternalDisplay.addListener(
-        'externalDisplayConnected',
-        (info) => {
-          if (mounted) {
-            setIsConnected(true);
-            setDisplays(prev => [...prev, { 
-              id: info.displayId, 
-              width: info.width, 
-              height: info.height, 
-              scale: 1 
-            }]);
+      try {
+        const connectedListener = await ExternalDisplay.addListener(
+          'externalDisplayConnected',
+          (info) => {
+            if (mounted) {
+              setIsConnected(true);
+              setDisplays(prev => [...prev, { 
+                id: info.displayId, 
+                width: info.width, 
+                height: info.height, 
+                scale: 1 
+              }]);
+            }
           }
-        }
-      );
+        );
 
-      const disconnectedListener = await ExternalDisplay.addListener(
-        'externalDisplayDisconnected',
-        (info) => {
-          if (mounted) {
-            setDisplays(prev => prev.filter(d => d.id !== info.displayId));
-            setIsConnected(false);
+        const disconnectedListener = await ExternalDisplay.addListener(
+          'externalDisplayDisconnected',
+          (info) => {
+            if (mounted) {
+              setDisplays(prev => prev.filter(d => d.id !== info.displayId));
+              setIsConnected(false);
+            }
           }
-        }
-      );
+        );
 
-      return () => {
-        connectedListener.remove();
-        disconnectedListener.remove();
-      };
+        cleanupFn = () => {
+          connectedListener.remove();
+          disconnectedListener.remove();
+        };
+      } catch (error: any) {
+        // Listener setup failed - native plugin not available
+        if (error?.code !== 'UNIMPLEMENTED') {
+          console.log('External display listeners unavailable:', error);
+        }
+      }
     };
 
-    const cleanupPromise = setupListeners();
+    setupListeners();
 
     return () => {
       mounted = false;
-      cleanupPromise.then(cleanup => cleanup?.());
+      cleanupFn?.();
     };
   }, []);
 
