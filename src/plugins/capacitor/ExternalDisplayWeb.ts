@@ -14,9 +14,11 @@ export class ExternalDisplayWeb implements ExternalDisplayPlugin {
         const screens = await window.getScreenDetails();
         return { connected: screens.screens.length > 1 };
       } catch {
+        // Permission denied or API not available
         return { connected: false };
       }
     }
+    // Fallback: assume no external display in web context
     return { connected: false };
   }
 
