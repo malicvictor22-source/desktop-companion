@@ -1,14 +1,33 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useEffect } from 'react';
+import { DesktopProvider, useDesktop } from '@/contexts/DesktopContext';
+import { Desktop } from '@/components/desktop/Desktop';
+import { 
+  notesPlugin, 
+  calculatorPlugin, 
+  terminalPlugin, 
+  aboutPlugin,
+  filesPlugin 
+} from '@/plugins';
 
-const Index = () => {
+function DesktopApp() {
+  const { registerPlugin } = useDesktop();
+
+  useEffect(() => {
+    // Register all plugins on mount
+    registerPlugin(filesPlugin);
+    registerPlugin(notesPlugin);
+    registerPlugin(calculatorPlugin);
+    registerPlugin(terminalPlugin);
+    registerPlugin(aboutPlugin);
+  }, [registerPlugin]);
+
+  return <Desktop />;
+}
+
+export default function Index() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
-    </div>
+    <DesktopProvider>
+      <DesktopApp />
+    </DesktopProvider>
   );
-};
-
-export default Index;
+}
