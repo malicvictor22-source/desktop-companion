@@ -8,7 +8,7 @@ interface WindowProps {
 }
 
 export function Window({ window }: WindowProps) {
-  const { closeWindow, focusWindow, moveWindow, resizeWindow, minimizeWindow, getPlugin } = useDesktop();
+  const { closeWindow, focusWindow, moveWindow, resizeWindow, minimizeWindow, toggleMaximize, getPlugin } = useDesktop();
   const windowRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -21,6 +21,7 @@ export function Window({ window }: WindowProps) {
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('.window-controls')) return;
     
+    e.preventDefault();
     focusWindow(window.id);
     setIsDragging(true);
     setDragOffset({
@@ -96,18 +97,23 @@ export function Window({ window }: WindowProps) {
       <div
         className="h-9 flex items-center px-3 gap-3 bg-[hsl(var(--window-header))] cursor-grab active:cursor-grabbing select-none shrink-0"
         onMouseDown={handleMouseDown}
+        onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('.window-controls')) toggleMaximize(window.id); }}
       >
         {/* Traffic Lights */}
         <div className="window-controls flex items-center gap-2">
           <button
+            aria-label="Close"
             onClick={() => closeWindow(window.id)}
             className="traffic-light bg-[hsl(var(--traffic-close))] hover:brightness-110"
           />
           <button
+            aria-label="Minimize"
             onClick={() => minimizeWindow(window.id)}
             className="traffic-light bg-[hsl(var(--traffic-minimize))] hover:brightness-110"
           />
           <button
+            aria-label="Maximize"
+            onClick={() => toggleMaximize(window.id)}
             className="traffic-light bg-[hsl(var(--traffic-maximize))] hover:brightness-110"
           />
         </div>

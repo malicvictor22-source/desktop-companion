@@ -12,6 +12,8 @@ export interface DesktopWindow {
   zIndex: number;
   isFocused: boolean;
   isMinimized: boolean;
+  isMaximized?: boolean;
+  restoreFrame?: { x: number; y: number; width: number; height: number };
   pluginId: string;
 }
 

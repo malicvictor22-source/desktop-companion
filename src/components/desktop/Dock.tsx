@@ -2,7 +2,7 @@ import { useDesktop } from '@/contexts/DesktopContext';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function Dock() {
-  const { plugins, openWindow, windows } = useDesktop();
+  const { plugins, openWindow, windows, restoreWindow } = useDesktop();
 
   return (
     <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[999]">
@@ -14,7 +14,12 @@ export function Dock() {
             <Tooltip key={plugin.id}>
               <TooltipTrigger asChild>
                 <button
-                  onClick={() => openWindow(plugin.id)}
+                  aria-label={plugin.displayName}
+                  onClick={() => {
+                    const minimized = windows.find(w => w.pluginId === plugin.id && w.isMinimized);
+                    if (minimized && !hasOpenWindow) restoreWindow(minimized.id);
+                    else openWindow(plugin.id);
+                  }}
                   className="dock-item relative w-12 h-12 flex items-center justify-center rounded-xl bg-secondary/50 hover:bg-secondary transition-colors"
                 >
                   <div className="text-2xl">
@@ -32,8 +37,7 @@ export function Dock() {
           );
         })}
         
-        {/* Separator */}
-        <div className="w-px h-10 bg-border mx-1" />
+        {windows.some(w => w.isMinimized) && <div className="w-px h-10 bg-border mx-1" />}
         
         {/* Minimized windows */}
         {windows.filter(w => w.isMinimized).map((window) => {
@@ -44,10 +48,9 @@ export function Dock() {
             <Tooltip key={window.id}>
               <TooltipTrigger asChild>
                 <button
-                  onClick={() => {
-                    const { minimizeWindow, focusWindow } = useDesktop();
-                  }}
-                  className="dock-item w-12 h-12 flex items-center justify-center rounded-xl bg-secondary/30 opacity-60"
+                  onClick={() => restoreWindow(window.id)}
+                  aria-label={`Restore ${window.title}`}
+                  className="dock-item w-12 h-12 flex items-center justify-center rounded-xl bg-secondary/30 opacity-60 hover:opacity-100 transition-opacity"
                 >
                   <div className="text-xl">{plugin.icon}</div>
                 </button>
